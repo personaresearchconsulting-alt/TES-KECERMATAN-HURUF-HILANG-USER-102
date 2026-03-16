@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Persona Research & Consulting</title>
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --gray: #f1f5f9; }
+        body { font-family: 'Inter', sans-serif; background: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 100%; max-width: 350px; border-top: 6px solid var(--navy); }
+        input { width: 100%; padding: 12px; margin: 15px 0; border: 2px solid var(--gray); border-radius: 6px; box-sizing: border-box; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--navy); }
+        button { background: var(--navy); color: var(--gold); border: none; padding: 12px; width: 100%; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 16px; }
+        .error { color: #e74c3c; font-size: 13px; margin-bottom: 10px; display: none; }
+        footer { margin-top: 20px; font-size: 11px; color: #64748b; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h2 style="color: var(--navy); margin-top: 0;">ACCESS GATE</h2>
+        <p style="font-size: 14px; color: #64748b;">Silakan masukkan kode akses untuk melanjutkan sesi tes.</p>
+        
+        <input type="password" id="passInput" placeholder="Password Akses">
+        <div id="errorMsg" class="error"></div>
+        <button onclick="validateAccess()">MASUK</button>
+
+        <footer>
+            <strong>Persona Research & Consulting</strong><br>
+            WA: 0877 4251 5786
+        </footer>
+    </div>
+
+    <script>
+        // Konfigurasi Keamanan
+        const CONFIG = {
+            key: "agung2002",
+            maxDevices: 3,
+            expiryDays: 7,
+            startDate: "2026-03-16", // Tanggal pembuatan
+            targetFile: "hurufadv1.html"
+        };
+
+        function validateAccess() {
+            const input = document.getElementById('passInput').value;
+            const errorElement = document.getElementById('errorMsg');
+            const now = new Date();
+            const start = new Date(CONFIG.startDate);
+            
+            // 1. Cek Masa Berlaku (7 Hari)
+            const diffTime = Math.abs(now - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays > CONFIG.expiryDays) {
+                errorElement.innerText = "Akses sudah kedaluwarsa (Maks 7 hari).";
+                errorElement.style.display = "block";
+                return;
+            }
+
+            // 2. Cek Password
+            if (input !== CONFIG.key) {
+                errorElement.innerText = "Password salah. Silakan hubungi admin.";
+                errorElement.style.display = "block";
+                return;
+            }
+
+            // 3. Cek Limit Device (Local Storage Tracking)
+            let devices = JSON.parse(localStorage.getItem('_prc_dev_track') || '[]');
+            let currentFingerprint = navigator.userAgent + window.screen.width;
+
+            if (!devices.includes(currentFingerprint)) {
+                if (devices.length >= CONFIG.maxDevices) {
+                    errorElement.innerText = "Batas maksimal 3 perangkat tercapai.";
+                    errorElement.style.display = "block";
+                    return;
+                }
+                devices.push(currentFingerprint);
+                localStorage.setItem('_prc_dev_track', JSON.stringify(devices));
+            }
+
+            // Lolos Verifikasi
+            window.location.href = CONFIG.targetFile;
+        }
+
+        // Anti-Copy / Anti-Inspect Dasar
+        document.oncontextmenu = () => false;
+        document.onkeydown = (e) => {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74))) return false;
+        };
+    </script>
+</body>
+</html>
